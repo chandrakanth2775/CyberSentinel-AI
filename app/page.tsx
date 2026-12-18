@@ -67,7 +67,7 @@ export default function Home() {
       <div className="mx-auto max-w-7xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
           <div>
-            <p className="text-xs font-semibold tracking-[.28em] text-emerald-400">ZERO DAY · SECURITY OPERATIONS</p>
+            <p className="text-xs font-semibold tracking-[.28em] text-emerald-400">BLACK SHIELD · SECURITY OPERATIONS</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">CyberSentinel <span className="text-emerald-400">AI</span></h1>
             <p className="mt-1 text-sm text-slate-400">Autonomous threat detection, investigation &amp; response</p>
           </div>
