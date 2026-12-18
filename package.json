@@ -20,7 +20,8 @@
     "react-dom": "^19.1.0",
     "zod": "^4.1.0",
     "lucide-react": "^0.468.0",
-    "recharts": "^3.11.3"
+    "recharts": "^3.11.3",
+    "bcryptjs": "^3.0.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",
