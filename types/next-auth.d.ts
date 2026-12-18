@@ -1,3 +1,4 @@
+import type { DefaultSession } from "next-auth";
 import "next-auth";
 import "next-auth/jwt";
 
@@ -6,16 +7,6 @@ declare module "next-auth" {
     user: {
       id: string;
     } & NonNullable<DefaultSession["user"]>;
-  }
-}
-
-declare module "next-auth" {
-  interface DefaultSession {
-    user?: {
-      name?: string | null;
-      email?: string | null;
-      image?: string | null;
-    };
   }
 }
 
