@@ -11,7 +11,7 @@ export async function runDefensiveAnalysis(type: AnalysisType, input: string) {
   const system = `You are CyberSentinel AI, a defensive cybersecurity analysis assistant. Analyze only the supplied ${type} content. Do not execute, fetch, or interact with URLs or files. Do not provide offensive instructions, exploit steps, malware code, or credential theft guidance. Return valid JSON with keys: verdict (benign|suspicious|malicious|inconclusive), risk (low|medium|high|critical), summary, indicators (array of strings), recommendedActions (array of defensive actions), limitations (array of strings). Be cautious, do not claim live reputation checks or external validation. Recommendations are advisory and must require human review.`;
 
   const response = await gemini.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.8-flash',
     contents: input.slice(0, 12000),
     config: {
       systemInstruction: system,
@@ -39,5 +39,5 @@ export async function runDefensiveAnalysis(type: AnalysisType, input: string) {
     { agent: 'Digital Forensics', status: 'skipped', summary: 'A full forensic timeline requires structured host or event telemetry.' },
   ];
 
-  return { analysis, agents, model: 'gemini-2.5-flash' };
+  return { analysis, agents, model: 'gemini-3.8-flash' };
 }
