@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { auth } from '@/auth';
 import { z } from 'zod';
 import { runDefensiveAnalysis } from '@/lib/agents';
 
@@ -7,6 +8,8 @@ const schema = z.object({ type: z.enum(['url', 'email', 'log']), input: z.string
 
 export async function POST(request: Request) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
     const body = schema.safeParse(await request.json().catch(() => null));
     if (!body.success) {
       return NextResponse.json({ error: 'Provide a valid analysis type and 5–12,000 characters of input.' }, { status: 400 });
