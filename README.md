@@ -34,14 +34,18 @@ Never commit API keys, OAuth secrets, or database credentials. Keep secrets in l
 - `AUTH_SECRET`: Strong random secret for Auth.js.
 - `AUTH_URL`: Application URL (for production, your deployed domain).
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: OAuth credentials from a Google Cloud OAuth client.
+- `RESEND_API_KEY`: Server-side Resend API key used to deliver registration OTP emails.
+- `EMAIL_FROM`: Sender identity on a domain verified with Resend, for example `CyberSentinel AI <no-reply@your-domain.com>`.
 
 Create a Gemini API key at https://aistudio.google.com/apikey.
 
 ## Authentication
-- Users can create accounts using an email address and password. Passwords are hashed with bcrypt before storage.
+- Users can create accounts using an email address and password after verifying a six-digit email OTP. OTPs expire after 10 minutes, are stored as keyed hashes, and are limited to five verification attempts with a 60-second resend cooldown. Passwords are hashed with bcrypt before storage.
 - Users can also sign in with Google OAuth.
 - The application pages and analysis API require an authenticated session.
 - The Prisma database must be reachable and migrated before registration or sign-in can work.
+
+For email OTP delivery, create a Resend account, verify a sending domain, add `RESEND_API_KEY` and `EMAIL_FROM` to `.env.local` and Vercel, then redeploy. Resend's test sender is restricted to verified test recipients; use a verified domain to send to arbitrary user email addresses.
 
 For Google OAuth, configure the authorized redirect URI as `https://YOUR_DOMAIN/api/auth/callback/google` in the Google Cloud OAuth client. Replace `YOUR_DOMAIN` with the production host.
 
