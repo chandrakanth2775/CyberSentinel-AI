@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { signOut } from 'next-auth/react';
+import { UserRound, X } from 'lucide-react';
 
 const metrics = [
   { label: 'Active incidents', value: '08', note: '+2 require review' },
@@ -41,6 +42,7 @@ export default function Home() {
   const [result, setResult] = useState<Result | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -99,33 +101,45 @@ export default function Home() {
             <h1 className="mt-2 text-3xl font-bold tracking-tight">CyberSentinel <span className="text-emerald-400">AI</span></h1>
             <p className="mt-1 text-sm text-slate-400">Autonomous threat detection, investigation &amp; response</p>
           </div>
-          <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3">
-            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-emerald-400 font-semibold text-slate-950">
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Open user profile"
+              aria-expanded={profileOpen}
+              onClick={() => setProfileOpen((open) => !open)}
+              className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-slate-700 bg-slate-900 text-emerald-300 transition hover:border-emerald-400 hover:bg-slate-800"
+            >
               {profile?.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={profile.image} alt="" className="h-full w-full object-cover" />
+              ) : profile?.name || profile?.email ? (
+                <span className="text-sm font-semibold">{(profile.name?.trim()?.[0] || profile.email?.[0] || 'U').toUpperCase()}</span>
               ) : (
-                (profile?.name?.trim()?.[0] || profile?.email?.[0] || 'U').toUpperCase()
+                <UserRound size={19} aria-hidden="true" />
               )}
-            </div>
-            <div className="min-w-0">
-              <p className="max-w-48 truncate text-sm font-semibold text-slate-100">
-                {profileLoading ? 'Loading profile…' : profile?.name || 'Signed-in user'}
-              </p>
-              <p className="max-w-48 truncate text-xs text-slate-400">
-                {profile?.email || (profileLoading ? 'Checking session' : 'Session unavailable')}
-              </p>
-              <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-emerald-400">
-                {profile ? 'Account connected' : 'Not authenticated'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => signOut({ callbackUrl: '/login' })}
-              className="ml-2 rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-red-800 hover:text-red-300"
-            >
-              Sign out
             </button>
+            {profileOpen && (
+              <div className="absolute right-0 top-12 z-50 w-72 rounded-2xl border border-slate-700 bg-slate-900 p-4 shadow-2xl">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Your account</p>
+                    <p className="mt-2 truncate text-sm font-semibold text-white">{profileLoading ? 'Loading profile…' : profile?.name || 'Signed-in user'}</p>
+                    <p className="mt-1 break-all text-xs text-slate-400">{profile?.email || (profileLoading ? 'Checking session' : 'Session unavailable')}</p>
+                    <p className="mt-3 text-xs font-medium text-emerald-400">{profile ? '● Account connected' : '● Not authenticated'}</p>
+                  </div>
+                  <button type="button" aria-label="Close profile menu" onClick={() => setProfileOpen(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+                    <X size={16} />
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => signOut({ callbackUrl: '/login' })}
+                  className="mt-4 w-full rounded-lg border border-slate-700 px-3 py-2 text-left text-sm font-medium text-slate-300 transition hover:border-red-800 hover:text-red-300"
+                >
+                  Sign out
+                </button>
+              </div>
+            )}
           </div>
         </header>
 
