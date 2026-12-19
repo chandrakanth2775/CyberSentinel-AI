@@ -1,14 +1,13 @@
-import NextAuth from "next-auth";
+import NextAuth, { type NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 import { compare } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { authConfig } from "@/auth.config";
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
-  trustHost: true,
-  pages: { signIn: "/login" },
-  session: { strategy: "jwt" },
+const authOptions = {
+  ...authConfig,
   providers: [
     Google,
     Credentials({
@@ -35,6 +34,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
+    ...authConfig.callbacks,
     async signIn({ user, account, profile }) {
       if (account?.provider !== "google") return true;
       const email = user.email?.toLowerCase();
@@ -62,9 +62,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user && token.userId) session.user.id = String(token.userId);
       return session;
     },
-    authorized({ auth, request }) {
-      if (request.nextUrl.pathname.startsWith("/login")) return true;
-      return Boolean(auth?.user);
-    },
   },
-});
+} satisfies NextAuthConfig;
+
+export const { handlers, auth, signIn, signOut } = NextAuth(authOptions);
