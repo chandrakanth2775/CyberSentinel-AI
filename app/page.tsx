@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { signOut } from 'next-auth/react';
 
 const metrics = [
   { label: 'Active incidents', value: '08', note: '+2 require review' },
@@ -16,6 +17,8 @@ const agents = [
   { name: 'Response', role: 'Prepares analyst-approved actions' },
   { name: 'Digital Forensics', role: 'Builds evidence timelines' },
 ];
+
+type UserProfile = { name?: string | null; email?: string | null; image?: string | null; id?: string };
 
 type Result = {
   analysis?: {
@@ -36,6 +39,31 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<Result | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    fetch('/api/auth/session')
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Unable to load session');
+        return response.json();
+      })
+      .then((session) => {
+        if (active && session?.user) setProfile(session.user as UserProfile);
+      })
+      .catch(() => {
+        if (active) setProfile(null);
+      })
+      .finally(() => {
+        if (active) setProfileLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleAnalyze(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,7 +99,34 @@ export default function Home() {
             <h1 className="mt-2 text-3xl font-bold tracking-tight">CyberSentinel <span className="text-emerald-400">AI</span></h1>
             <p className="mt-1 text-sm text-slate-400">Autonomous threat detection, investigation &amp; response</p>
           </div>
-          <span className="rounded-full border border-emerald-900 bg-emerald-950/60 px-4 py-2 text-sm text-emerald-300">● Demo environment</span>
+          <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3">
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-emerald-400 font-semibold text-slate-950">
+              {profile?.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={profile.image} alt="" className="h-full w-full object-cover" />
+              ) : (
+                (profile?.name?.trim()?.[0] || profile?.email?.[0] || 'U').toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="max-w-48 truncate text-sm font-semibold text-slate-100">
+                {profileLoading ? 'Loading profile…' : profile?.name || 'Signed-in user'}
+              </p>
+              <p className="max-w-48 truncate text-xs text-slate-400">
+                {profile?.email || (profileLoading ? 'Checking session' : 'Session unavailable')}
+              </p>
+              <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-emerald-400">
+                {profile ? 'Account connected' : 'Not authenticated'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => signOut({ callbackUrl: '/login' })}
+              className="ml-2 rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-red-800 hover:text-red-300"
+            >
+              Sign out
+            </button>
+          </div>
         </header>
 
         <section className="grid gap-4 py-8 sm:grid-cols-2 xl:grid-cols-4">
