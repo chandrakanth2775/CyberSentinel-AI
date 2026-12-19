@@ -1,23 +1,25 @@
+
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model Incident {
-  id          String   @id @default(cuid())
-  title       String
-  sourceType  String
-  severity    String   @default("medium")
-  status      String   @default("open")
-  summary     String   @db.Text
-  input       String   @db.Text
-  findings    Json
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id         String   @id @default(cuid())
+  title      String
+  sourceType String
+  severity   String   @default("medium")
+  status     String   @default("open")
+  summary    String
+  input      String
+  findings   Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model User {
